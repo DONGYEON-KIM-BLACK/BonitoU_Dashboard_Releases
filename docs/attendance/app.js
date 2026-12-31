@@ -6,11 +6,12 @@ const duration=n=>Math.floor(n/60)+'시간 '+n%60+'분',minutes=r=>window.bonito
 function signedIn(value){$('#login-card').hidden=value;$('#records-view').hidden=!value;$('#logout').hidden=!value;$('#refresh').hidden=!value;}
 function clear(){generation++;viewPassword='';records=[];updatedAt=null;master=null;$('#calendar').replaceChildren();$('#summary').textContent='';$('#updated').textContent='';$('#password').value='';signedIn(false);}
 function validated(value){
- if(!value||value.format!=='bonito-attendance'||![1,2].includes(value.version)||!Array.isArray(value.records)||value.records.length>50000)throw Error('근무 기록 형식이 다릅니다.');
+ if(!value||value.format!=='bonito-attendance'||![1,2,3].includes(value.version)||!Array.isArray(value.records)||value.records.length>50000)throw Error('근무 기록 형식이 다릅니다.');
  const seen=new Set();for(const r of value.records){if(!r||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||seen.has(r.date))throw Error('기록 날짜를 확인해 주세요.');seen.add(r.date);window.bonitoAttendanceWork.metadata(r);for(const t of [r.start,r.end])if(t&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))throw Error('기록 시간을 확인해 주세요.');}return value;
 }
 function render(){
  const month=$('#month').value;if(!/^\d{4}-\d{2}$/.test(month))return;const [y,m]=month.split('-').map(Number),days=new Date(Date.UTC(y,m,0)).getUTCDate(),byDate=new Map(records.filter(r=>r.date.startsWith(month)).map(r=>[r.date,r]));
+ window.dispatchEvent(new CustomEvent('bonito-records-render',{detail:{records,month,today}}));
  const complete=[...byDate.values()].filter(r=>minutes(r)!==null),total=complete.reduce((sum,r)=>sum+minutes(r),0);let rest=0;
  for(let d=1;d<=days;d++){const key=month+'-'+String(d).padStart(2,'0'),r=byDate.get(key);if(key<=today&&!r?.start&&!r?.end&&!r?.extraSessions?.length)rest++;}
  $('#month-title').textContent=y+'년 '+m+'월';const types=window.bonitoAttendanceWork.breakdown(complete);$('#summary').replaceChildren(document.createTextNode('근무 '+complete.length+'일 (출근 '+types.officeDays+'일, 재택 '+types.homeDays+'일), 휴무 '+rest+'일'));const totalLabel=document.createElement('strong');totalLabel.textContent='총 '+duration(total)+' 근무';$('#summary').append(totalLabel);
