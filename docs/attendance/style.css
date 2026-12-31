@@ -7,3 +7,5 @@
 .header-actions{display:flex;align-items:center;gap:8px}
 
 #summary strong{display:block;margin-top:4px}
+
+.day .attendance-exclusion{display:block;margin-top:3px;font-size:11px;line-height:1.5;overflow-wrap:anywhere;white-space:normal}

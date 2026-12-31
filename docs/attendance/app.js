@@ -6,7 +6,7 @@ const duration=n=>Math.floor(n/60)+'시간 '+n%60+'분',minutes=r=>window.bonito
 function signedIn(value){$('#login-card').hidden=value;$('#records-view').hidden=!value;$('#logout').hidden=!value;$('#refresh').hidden=!value;}
 function clear(){generation++;viewPassword='';records=[];updatedAt=null;master=null;$('#calendar').replaceChildren();$('#summary').textContent='';$('#updated').textContent='';$('#password').value='';signedIn(false);}
 function validated(value){
- if(!value||value.format!=='bonito-attendance'||![1,2,3].includes(value.version)||!Array.isArray(value.records)||value.records.length>50000)throw Error('근무 기록 형식이 다릅니다.');
+ if(!value||value.format!=='bonito-attendance'||![1,2,3,4].includes(value.version)||!Array.isArray(value.records)||value.records.length>50000)throw Error('근무 기록 형식이 다릅니다.');
  const seen=new Set();for(const r of value.records){if(!r||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||seen.has(r.date))throw Error('기록 날짜를 확인해 주세요.');seen.add(r.date);window.bonitoAttendanceWork.metadata(r);for(const t of [r.start,r.end])if(t&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))throw Error('기록 시간을 확인해 주세요.');}return value;
 }
 function render(){
@@ -18,7 +18,7 @@ function render(){
  $('#updated').textContent=(updatedAt?'마지막 온라인 저장 · '+new Date(updatedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'온라인 기록 없음');
  $('#calendar').replaceChildren();
  const offset=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;for(let i=0;i<offset;i++){const e=document.createElement('div');e.className='day empty';$('#calendar').append(e);}
- for(let d=1;d<=days;d++){const key=month+'-'+String(d).padStart(2,'0'),r=byDate.get(key),n=r?minutes(r):null,status=n!==null?duration(n):r?.start?(key===today?'근무중':'퇴근 미기록'):r?.end?'출근 미기록':key<=today?'휴무':'기록 없음';const cell=document.createElement('div');cell.className='day'+(key===today?' today':'');cell.setAttribute('role','gridcell');for(const [tag,text]of [['span',d],['strong',status],['small',(()=>{const span=window.bonitoAttendanceWork.displayTimes(r);if(key===today&&span.start&&!span.end)return span.start+' ~ 근무중';return (span.start||'—')+' ~ '+(span.end||'—');})()]]){const el=document.createElement(tag);el.textContent=text;cell.append(el);}$('#calendar').append(cell);
+ for(let d=1;d<=days;d++){const key=month+'-'+String(d).padStart(2,'0'),r=byDate.get(key),n=r?minutes(r):null,status=n!==null?duration(n):r?.start?(key===today?'근무중':'퇴근 미기록'):r?.end?'출근 미기록':key<=today?'휴무':'기록 없음';const cell=document.createElement('div');cell.className='day'+(key===today?' today':'');cell.setAttribute('role','gridcell');for(const [tag,text]of [['span',d],['strong',status],['small',(()=>{const span=window.bonitoAttendanceWork.displayTimes(r);if(key===today&&span.start&&!span.end)return span.start+' ~ 근무중';return (span.start||'—')+' ~ '+(span.end||'—');})()]]){const el=document.createElement(tag);el.textContent=text;cell.append(el);}for(const text of window.bonitoAttendanceWork.exclusionDescriptions(r)){const detail=document.createElement('small');detail.className='attendance-exclusion';detail.textContent=text;cell.append(detail);}$('#calendar').append(cell);
  }
 }
 async function fetchRecords(password){
